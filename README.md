@@ -11,10 +11,29 @@ Aplicação web para cadastro, listagem, edição e exclusão de funcionários, 
 
 ## Pré-requisitos
 
-- [Node.js](https://nodejs.org/) 18 ou superior
-- [Docker](https://www.docker.com/) e Docker Compose (recomendado para MongoDB local) **ou** uma instância MongoDB acessível
+**Forma recomendada (avaliação rápida):** apenas [Docker](https://www.docker.com/) com Docker Compose v2 — não é necessário instalar Node.js nem criar `.env`.
 
-## Instalação
+**Execução local com Node.js:** [Node.js](https://nodejs.org/) 18+, MongoDB acessível (ou somente o serviço `mongodb` do Compose) e arquivo `.env` baseado em `.env.example`.
+
+## Execução com Docker (recomendado)
+
+Na raiz do repositório, um comando sobe **MongoDB** e a **aplicação** (API + interface):
+
+```bash
+git clone https://github.com/wesleysimplicio/desafio-genyo.git
+cd desafio-genyo
+docker compose up --build
+```
+
+Abra **[http://localhost:3000](http://localhost:3000)** no navegador.
+
+- O serviço `mongodb` usa `mongo:7`, volume persistente e *healthcheck* antes de iniciar o `app`.
+- O serviço `app` é construído pelo `Dockerfile` (Node LTS slim, `npm ci --omit=dev`) e recebe `MONGODB_URI` apontando para `mongodb://mongodb:27017/desafio_genyo` por padrão — **sem credenciais** no repositório.
+- Para rodar em segundo plano: `docker compose up --build -d`. Para parar: `docker compose down`.
+
+Opcional: defina `MONGODB_URI` no ambiente do host antes do `compose up` se precisar de outro banco (o valor padrão já atende a avaliação local).
+
+## Execução local (Node.js)
 
 ```bash
 git clone https://github.com/wesleysimplicio/desafio-genyo.git
@@ -23,23 +42,23 @@ npm install
 cp .env.example .env
 ```
 
-Edite o arquivo `.env` e ajuste `MONGODB_URI` se necessário. **Não** commite o `.env` — ele está no `.gitignore`. O `.env.example` documenta apenas variáveis e valores de exemplo, sem credenciais reais.
+Edite o `.env` e ajuste `MONGODB_URI` se necessário. **Não** commite o `.env`. O `.env.example` documenta apenas variáveis de exemplo.
 
-### Subir o MongoDB com Docker
+### Apenas MongoDB via Docker (desenvolvimento local)
 
 ```bash
-docker compose up -d
+docker compose up -d mongodb
 ```
 
-O serviço fica disponível em `mongodb://localhost:27017` (padrão do `.env.example`).
+Conexão padrão: `mongodb://localhost:27017/desafio_genyo`.
 
-## Execução
+### Iniciar a aplicação
 
 ```bash
 npm start
 ```
 
-A aplicação inicia em `http://localhost:3000` (ou na porta definida em `PORT`).
+Interface e API em `http://localhost:3000` (ou na porta `PORT`).
 
 Modo desenvolvimento com recarga automática (Node 18+):
 
@@ -91,6 +110,8 @@ Respostas de erro retornam `sucesso: false`, `mensagem` e, quando aplicável, `e
 ## Estrutura do projeto
 
 ```
+Dockerfile        Imagem de produção da aplicação
+docker-compose.yml MongoDB + app (avaliação em um comando)
 src/
   config/         Conexão MongoDB
   models/         Schema Mongoose
@@ -112,6 +133,7 @@ tests/            Testes Jest
 - **Dias trabalhados** calculados de forma **inclusiva** (admissão e demissão contam como dias no período), via `moment.diff(..., 'days') + 1`.
 - **Horas por dia** consideram expediente no mesmo dia, sem intervalos, com apresentação legível em português.
 - **Testes de integração** com banco em memória evitam dependência de Docker na CI e não expõem credenciais.
+- **Docker** empacota a aplicação em imagem slim (Node LTS) com dependências de produção; o Compose aguarda o *healthcheck* do MongoDB antes de subir o `app`, permitindo avaliação com `docker compose up --build` sem `.env` manual.
 
 ## Licença
 

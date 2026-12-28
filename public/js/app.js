@@ -97,16 +97,20 @@ function calcularHorasPorDia(horaInicio, horaFim) {
   return `${horas} ${horas === 1 ? 'hora' : 'horas'} e ${mins} ${mins === 1 ? 'minuto' : 'minutos'}`;
 }
 
+function bloquearDigitosNoNome(valor) {
+  return valor.replace(/\d/g, '');
+}
+
 function atualizarCalculosAutomaticos() {
   const adm = $('#dataAdmissao').val();
   const dem = $('#dataDemissao').val();
+  const diasGrupo = $('#dias-trabalhados-grupo');
   const diasBox = $('#dias-trabalhados-box');
   if (!dem) {
-    diasBox
-      .removeClass('ativo')
-      .addClass('text-muted')
-      .text('Não exibido — funcionário sem data de demissão.');
+    diasGrupo.addClass('d-none');
+    diasBox.removeClass('ativo').addClass('text-muted').empty();
   } else {
+    diasGrupo.removeClass('d-none');
     const total = calcularDiasTrabalhados(adm, dem);
     if (total === null) {
       diasBox.removeClass('ativo').addClass('text-muted').text('Datas inválidas para cálculo.');
@@ -321,6 +325,13 @@ $(function () {
   atualizarCalculosAutomaticos();
   carregarListagem();
 
+  $('#nome').on('input', function () {
+    const limpo = bloquearDigitosNoNome($(this).val());
+    if ($(this).val() !== limpo) {
+      $(this).val(limpo);
+    }
+  });
+
   $('#dataAdmissao, #dataDemissao, #horaInicioExpediente, #horaFimExpediente').on(
     'input change',
     atualizarCalculosAutomaticos
@@ -378,8 +389,8 @@ $(function () {
   });
 
   $('#tabela-funcionarios').on('click', '.btn-editar', function () {
-    const id = $(this).closest('tr').data('id');
     limparAlertas();
+    const id = $(this).closest('tr').data('id');
     $.get(`/api/funcionarios/${id}`)
       .done((res) => {
         if (res.sucesso) preencherFormulario(res.dados);

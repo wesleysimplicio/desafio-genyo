@@ -1,0 +1,16 @@
+node_modules
+npm-debug.log
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+coverage
+*.log
+.mongodb-memory-server
+tests
+jest.config.js
+README.md
+docker-compose.yml
+Dockerfile
+.dockerignore

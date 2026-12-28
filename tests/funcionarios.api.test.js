@@ -46,6 +46,32 @@ describe('API /api/funcionarios', () => {
     expect(res.body.erros).toBeDefined();
   });
 
+  it('bloqueia demissão anterior à admissão e periodicidade inválida', async () => {
+    const demissao = await request(app)
+      .post('/api/funcionarios')
+      .send({ ...base, dataAdmissao: '2024-12-01', dataDemissao: '2024-01-01' })
+      .expect(400);
+    expect(demissao.body.erros.join(' ')).toMatch(/admissão/i);
+
+    const periodicidade = await request(app)
+      .post('/api/funcionarios')
+      .send({ ...base, periodicidadeFechamento: 'Quinzenal' })
+      .expect(400);
+    expect(periodicidade.body.erros).toBeDefined();
+  });
+
+  it('bloqueia hora fim anterior à hora início', async () => {
+    const res = await request(app)
+      .post('/api/funcionarios')
+      .send({
+        ...base,
+        horaInicioExpediente: '18:00',
+        horaFimExpediente: '08:00',
+      })
+      .expect(400);
+    expect(res.body.erros.join(' ')).toMatch(/hora de fim/i);
+  });
+
   it('lista funcionários ordenados por data de admissão (antiga → recente)', async () => {
     await request(app)
       .post('/api/funcionarios')

@@ -23,6 +23,37 @@ describe('validarFuncionario', () => {
     expect(r.erros.some((e) => e.includes('números'))).toBe(true);
   });
 
+  it('rejeita nome composto apenas por dígitos', () => {
+    const r = validarFuncionario({ ...payloadValido, nome: '123456' });
+    expect(r.valido).toBe(false);
+    expect(r.erros.some((e) => e.includes('números'))).toBe(true);
+  });
+
+  it('rejeita campos obrigatórios ausentes', () => {
+    expect(validarFuncionario({}).valido).toBe(false);
+    const semHora = { ...payloadValido };
+    delete semHora.horaFimExpediente;
+    expect(validarFuncionario(semHora).valido).toBe(false);
+  });
+
+  it('aceita demissão no mesmo dia da admissão', () => {
+    const r = validarFuncionario({
+      ...payloadValido,
+      dataAdmissao: '2024-01-15',
+      dataDemissao: '2024-01-15',
+    });
+    expect(r.valido).toBe(true);
+  });
+
+  it('rejeita horários fora do formato HH:mm', () => {
+    const r = validarFuncionario({
+      ...payloadValido,
+      horaInicioExpediente: '25:00',
+      horaFimExpediente: '99:99',
+    });
+    expect(r.valido).toBe(false);
+  });
+
   it('rejeita nome vazio', () => {
     const r = validarFuncionario({ ...payloadValido, nome: '   ' });
     expect(r.valido).toBe(false);

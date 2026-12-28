@@ -7,6 +7,25 @@ services:
       - "27017:27017"
     volumes:
       - desafio_genyo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  app:
+    build: .
+    container_name: desafio-genyo-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      PORT: "3000"
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/desafio_genyo}
 
 volumes:
   desafio_genyo_data:
