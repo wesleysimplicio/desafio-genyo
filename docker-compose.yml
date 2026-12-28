@@ -1,0 +1,12 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: desafio-genyo-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - desafio_genyo_data:/data/db
+
+volumes:
+  desafio_genyo_data:

@@ -1,0 +1,10 @@
+#dias-trabalhados-box,
+#horas-dia-box {
+  min-height: 2.5rem;
+}
+
+#dias-trabalhados-box.ativo,
+#horas-dia-box.ativo {
+  font-weight: 600;
+  color: var(--bs-body-color);
+}
